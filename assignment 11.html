@@ -1,0 +1,145 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Storage</title>
+<script>
+    try {
+        document.documentElement.dataset.theme = localStorage["app:theme:v1"] || "light";
+    } catch { }
+</script>
+<style>
+    :root {
+        --bg: #fff;
+        --fg: #111;
+    }
+
+    [data-theme="dark"] {
+        --bg: #181a20;
+        --fg: #eee;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: sans-serif;
+        max-width: 480px;
+        margin: auto;
+        padding: 10px;
+    }
+
+    .done {
+        text-decoration: line-through;
+        opacity: 0.5;
+    }
+</style>
+<button id="th">Light / Dark</button>
+<h2>To-do (saved)</h2>
+<form id="tf"><input id="txt" required /><button>Add</button></form>
+<ul></ul>
+<button id="clr">Clear completed</button>
+<h2>Weather (10 min cache)</h2>
+<form id="wf"><input id="city" value="Jaipur" /><button>Get</button></form>
+<p id="w"></p>
+<p>Requests saved: <b id="n">0</b></p>
+<script>
+    const $ = (s) => document.querySelector(s),
+        KEY = "todo-app:v1";
+    function load(k = KEY, d = []) {
+        try {
+            return JSON.parse(localStorage.getItem(k)) ?? d;
+        } catch {
+            return d;
+        }
+    }
+    function save(v, k = KEY) {
+        try {
+            localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {
+            console.warn("Not saved", e);
+        }
+    }
+    let tasks = load(),
+        saved = 0;
+    if (!Array.isArray(tasks)) tasks = [];
+    function render() {
+        $("ul").replaceChildren(
+            ...tasks.map((t) => {
+                const li = document.createElement("li"),
+                    s = document.createElement("span"),
+                    x = document.createElement("button");
+                s.textContent = t.text + " ";
+                s.className = t.done ? "done" : "";
+                s.onclick = () => {
+                    t.done = !t.done;
+                    render();
+                };
+                x.textContent = "×";
+                x.onclick = () => {
+                    tasks = tasks.filter((a) => a != t);
+                    render();
+                };
+                li.append(s, x);
+                return li;
+            }),
+        );
+        save(tasks);
+    }
+    $("#tf").onsubmit = (e) => {
+        e.preventDefault();
+        const text = $("#txt").value.trim();
+        if (text) tasks.push({ id: Date.now(), text, done: false });
+        e.target.reset();
+        render();
+    };
+    $("#clr").onclick = () => {
+        tasks = tasks.filter((t) => !t.done);
+        render();
+    };
+    addEventListener("storage", (e) => {
+        if (e.key == KEY && e.newValue !== JSON.stringify(tasks)) {
+            tasks = load();
+            render();
+        }
+    });
+    $("#th").onclick = () => {
+        const d = document.documentElement.dataset;
+        d.theme = d.theme == "dark" ? "light" : "dark";
+        try {
+            localStorage["app:theme:v1"] = d.theme;
+        } catch { }
+    };
+    $("#wf").onsubmit = async (e) => {
+        e.preventDefault();
+        const q = $("#city").value.trim().toLowerCase();
+        if (!q) return;
+        const k = "weather:v1:" + q;
+        let c = load(k, null);
+        if (c && Date.now() - c.at < 6e5) {
+            $("#n").textContent = ++saved * 2;
+            return ($("#w").textContent = c.text + " (cached)");
+        }
+        const j = async (u) => {
+            const r = await fetch(u);
+            if (!r.ok) throw Error();
+            return r.json();
+        };
+        try {
+            const g = (
+                await j(
+                    "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" +
+                    encodeURIComponent(q),
+                )
+            ).results?.[0];
+            if (!g) return ($("#w").textContent = "City not found");
+            const d = await j(
+                `https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m`,
+            );
+            c = { at: Date.now(), text: g.name + ": " + d.current.temperature_2m + "°C" };
+            save(c, k);
+            $("#w").textContent = c.text;
+        } catch {
+            $("#w").textContent = "Could not fetch weather";
+        }
+    };
+    render();
+</script>

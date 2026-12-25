@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Notes</title>
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        font-family: sans-serif;
+    }
+
+    .n {
+        position: absolute;
+        width: 160px;
+        min-height: 110px;
+        padding: 24px 8px 8px;
+        box-shadow: 2px 3px 8px #0005;
+        cursor: move;
+        color: #000;
+    }
+
+    .n button {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+    }
+
+    .n div {
+        min-height: 80px;
+        cursor: text;
+    }
+</style><button id="add">+ New note</button>
+<script>
+    let z = 1,
+        k = 0;
+    const r = (n) => Math.random() * n;
+    add.onclick = () => {
+        const n = document.createElement("div");
+        n.className = "n";
+        n.style.cssText = `left:${30 + ((k * 190) % 760)}px;top:${60 + r(60)}px;background:hsl(${r(360)},80%,85%);transform:rotate(${r(6) - 3}deg)`;
+        k++;
+        const x = document.createElement("button");
+        x.textContent = "×";
+        x.onclick = () => n.remove();
+        const t = document.createElement("div");
+        t.contentEditable = true;
+        t.textContent = "Type here";
+        n.append(x, t);
+        document.body.append(n);
+        n.onmousedown = (e) => {
+            n.style.zIndex = ++z;
+            if (e.target != n) return;
+            const dx = e.clientX - n.offsetLeft,
+                dy = e.clientY - n.offsetTop;
+            document.onmousemove = (m) => {
+                n.style.left = m.clientX - dx + "px";
+                n.style.top = m.clientY - dy + "px";
+            };
+            document.onmouseup = () => (document.onmousemove = null);
+        };
+    };
+</script>

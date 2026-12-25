@@ -1,0 +1,132 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Task Helper</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><text y='14'>✅</text></svg>" />
+<style>
+    body {
+        font-family: sans-serif;
+        padding: 12px;
+    }
+
+    #open {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+    }
+
+    #panel {
+        position: fixed;
+        right: 8px;
+        bottom: 80px;
+        width: min(340px, 94vw);
+        height: min(440px, 70dvh);
+        border: 1px solid #999;
+        border-radius: 10px;
+        background: #fff;
+        color: #000;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #panel[hidden] {
+        display: none;
+    }
+
+    #log {
+        flex: 1;
+        overflow: auto;
+        padding: 8px;
+    }
+
+    #log p {
+        padding: 6px;
+        border-radius: 8px;
+        background: #eee;
+        margin: 6px 30px 6px 0;
+        white-space: pre-wrap;
+    }
+
+    #log .user {
+        background: #cde;
+        margin: 6px 0 6px 30px;
+    }
+
+    form {
+        display: flex;
+        padding: 6px;
+        gap: 4px;
+    }
+
+    input {
+        flex: 1;
+        font-size: 16px;
+    }
+</style>
+<h1>Task Helper</h1>
+<p>Plan your day with a small AI assistant. (Put your chosen app here.)</p>
+<button id="open">💬</button>
+<div id="panel" hidden>
+    <div id="log"></div>
+    <i id="typing" hidden>typing…</i>
+    <form>
+        <input id="msg" maxlength="500" placeholder="Ask something" /><button id="send">
+            Send
+        </button>
+    </form>
+    <button id="clear">Clear chat</button>
+</div>
+<script>
+    const KEY = "helper:chat:v1";
+    let h = [];
+    try {
+        h = JSON.parse(localStorage[KEY]) || [];
+    } catch { }
+    function add(role, text) {
+        const p = document.createElement("p");
+        p.className = role;
+        p.textContent = text;
+        log.append(p);
+        log.scrollTop = log.scrollHeight;
+    }
+    const save = () => {
+        try {
+            localStorage[KEY] = JSON.stringify(h);
+        } catch { }
+    };
+    h.forEach((m) => add(m.role, m.content));
+    document.querySelector("#open").onclick = () => (panel.hidden = !panel.hidden);
+    clear.onclick = () => {
+        h = [];
+        save();
+        log.replaceChildren();
+    };
+    document.querySelector("form").onsubmit = async (e) => {
+        e.preventDefault();
+        const text = msg.value.trim();
+        if (!text || send.disabled) return;
+        add("user", text);
+        msg.value = "";
+        send.disabled = true;
+        typing.hidden = false;
+        try {
+            const r = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ message: text }),
+            });
+            const d = await r.json();
+            if (!r.ok) throw Error(d.error);
+            add("assistant", d.reply);
+            h.push({ role: "user", content: text }, { role: "assistant", content: d.reply });
+            save();
+        } catch {
+            add("assistant", "Sorry, something went wrong. Please try again.");
+        }
+        send.disabled = false;
+        typing.hidden = true;
+    };
+</script>

@@ -1,0 +1,245 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quiz</title>
+<style>
+    body {
+        font-family: sans-serif;
+        max-width: 460px;
+        margin: auto;
+        padding: 10px;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    #opts button {
+        display: block;
+        width: 100%;
+        margin: 5px;
+        padding: 8px;
+    }
+
+    .ok {
+        background: #9e9;
+    }
+
+    .no {
+        background: #f99;
+    }
+
+    #bar {
+        height: 8px;
+        background: #36c;
+    }
+
+    .me {
+        background: #dde8ff;
+    }
+</style>
+<section id="start">
+    <h2>Web Quiz</h2>
+    <select id="level">
+        <option value="20">Easy 20s</option>
+        <option value="15" selected>Medium 15s</option>
+        <option value="8">Hard 8s</option>
+    </select>
+    <button id="go">Start</button>
+</section>
+<section id="quiz" class="hidden">
+    <p id="info"></p>
+    <div id="bar"></div>
+    <h3 id="q"></h3>
+    <div id="opts"></div>
+</section>
+<section id="result" class="hidden">
+    <h2 id="final"></h2>
+    <input id="nm" placeholder="Name" /> <button id="em">😀</button>
+    <button id="save">Save score</button>
+    <div id="picker" class="hidden">
+        <input id="find" placeholder="Search emoji" />
+        <div id="tabs"></div>
+        <div id="list"></div>
+    </div>
+    <ol id="board"></ol>
+    <button id="again">Play again</button> <button id="reset">Reset leaderboard</button>
+</section>
+<script>
+    const $ = (s) => document.querySelector(s);
+    const Q = [
+        ["Property for space inside a border?", "margin", "padding", "gap", "outline", 1],
+        ["Tag for the largest heading?", "h6", "head", "h1", "title", 2],
+        ["Which declares a constant?", "const", "let", "var", "def", 0],
+        ["HTTP code for Not Found?", "200", "301", "500", "404", 3],
+        ["CSS layout with rows and columns?", "Float", "Grid", "Inline", "Block", 1],
+        ["Method to parse JSON?", "JSON.read", "JSON.to", "JSON.parse", "parse.JSON", 2],
+        ["Event fired on a key press?", "keydown", "click", "load", "scroll", 0],
+        [
+            "Store that survives a tab close?",
+            "variable",
+            "sessionStorage",
+            "stack",
+            "localStorage",
+            3,
+        ],
+    ];
+    const KEY = "quiz:leaderboard:v1";
+    let i, score, left, timer, locked, streak, max, last;
+    const load = () => {
+        try {
+            return JSON.parse(localStorage[KEY]) || [];
+        } catch {
+            return [];
+        }
+    };
+    const put = (k, v) => {
+        try {
+            localStorage[k] = v;
+        } catch (e) {
+            console.warn(e);
+        }
+    };
+    const show = (id) =>
+        ["start", "quiz", "result"].forEach((s) =>
+            $("#" + s).classList.toggle("hidden", s != id),
+        );
+    const beep = (ok) => navigator.vibrate?.(ok ? 60 : [60, 40, 60]);
+    function ask() {
+        clearInterval(timer);
+        locked = false;
+        left = max;
+        const [q, ...o] = Q[i];
+        $("#q").textContent = q;
+        $("#opts").replaceChildren(
+            ...o.slice(0, 4).map((t, n) => {
+                const b = document.createElement("button");
+                b.textContent = n + 1 + ". " + t;
+                b.dataset.n = n;
+                return b;
+            }),
+        );
+        tick();
+        timer = setInterval(() => {
+            left--;
+            tick();
+            if (!left) answer(-1);
+        }, 1000);
+    }
+    function tick() {
+        $("#info").textContent = `Q${i + 1}/${Q.length} · ${left}s · Score ${score}`;
+        $("#bar").style.width = (left / max) * 100 + "%";
+    }
+    function answer(n) {
+        if (locked) return;
+        locked = true;
+        clearInterval(timer);
+        const c = Q[i][5],
+            b = $("#opts").children;
+        b[c].className = "ok";
+        if (n == c) {
+            score += (10 + left) * (++streak > 3 ? 2 : 1);
+        } else {
+            streak = 0;
+            if (n >= 0) b[n].className = "no";
+        }
+        beep(n == c);
+        tick();
+        setTimeout(() => {
+            if (++i < Q.length) ask();
+            else {
+                show("result");
+                $("#final").textContent = "Final score: " + score;
+                draw();
+            }
+        }, 1000);
+    }
+    function begin() {
+        i = score = streak = 0;
+        max = +$("#level").value;
+        last = null;
+        $("#save").disabled = false;
+        show("quiz");
+        ask();
+    }
+    function draw() {
+        $("#board").replaceChildren(
+            ...load()
+                .slice(0, 5)
+                .map((r, n) => {
+                    const li = document.createElement("li");
+                    li.textContent = `${["🥇", "🥈", "🥉"][n] || ""} ${r.name} – ${r.score}`;
+                    if (r.id == last) li.className = "me";
+                    return li;
+                }),
+        );
+    }
+    $("#go").onclick = begin;
+    $("#again").onclick = () => show("start");
+    $("#opts").onclick = (e) => {
+        if (e.target.dataset.n) answer(+e.target.dataset.n);
+    };
+    document.onkeydown = (e) => {
+        if (e.key == "Escape") $("#picker").classList.add("hidden");
+        if (!$("#quiz").classList.contains("hidden") && "1234".includes(e.key))
+            answer(e.key - 1);
+    };
+    $("#save").onclick = () => {
+        const name = $("#nm").value.trim();
+        if (!name) return;
+        last = Date.now();
+        put(
+            KEY,
+            JSON.stringify(
+                [...load(), { id: last, name, score }].sort((a, b) => b.score - a.score),
+            ),
+        );
+        put("quiz:player:v1", name);
+        $("#save").disabled = true;
+        draw();
+    };
+    $("#reset").onclick = () => {
+        if (confirm("Delete all scores?")) {
+            localStorage.removeItem(KEY);
+            draw();
+        }
+    };
+    const E = {
+        Faces: { "😀": "smile", "😎": "cool", "🤓": "nerd" },
+        Animals: { "🐶": "dog", "🐱": "cat", "🦁": "lion" },
+        Food: { "🍕": "pizza", "🍎": "apple", "🍩": "donut" },
+    };
+    let cat = "Faces";
+    function emo() {
+        const f = $("#find").value.toLowerCase();
+        $("#list").replaceChildren(
+            ...Object.entries(E[cat])
+                .filter(([, n]) => n.includes(f))
+                .map(([e]) => {
+                    const b = document.createElement("button");
+                    b.textContent = e;
+                    b.onclick = () => ($("#nm").value += e);
+                    return b;
+                }),
+        );
+    }
+    for (const c in E) {
+        const b = document.createElement("button");
+        b.textContent = c;
+        b.onclick = () => {
+            cat = c;
+            emo();
+        };
+        $("#tabs").append(b);
+    }
+    $("#find").oninput = emo;
+    emo();
+    $("#em").onclick = () => $("#picker").classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+        if (!$("#picker").contains(e.target) && e.target != $("#em") && e.target.isConnected)
+            $("#picker").classList.add("hidden");
+    });
+    try {
+        $("#nm").value = localStorage["quiz:player:v1"] || "";
+    } catch { }
+</script>
