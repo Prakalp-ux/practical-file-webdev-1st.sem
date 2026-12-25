@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboard</title>
+<style>
+  body {
+    margin: 0;
+    font-family: sans-serif;
+  }
+
+  .d {
+    display: grid;
+    gap: 16px;
+    min-height: 100vh;
+    grid-template-columns: 220px repeat(3, 1fr);
+    grid-template-rows: 60px auto 1fr auto 40px;
+    grid-template-areas: "top top top top" "side k1 k2 k3" "side chart chart table" "side note note note" "foot foot foot foot";
+  }
+
+  .d>* {
+    padding: 10px;
+    background: #e8eefb;
+    border-radius: 6px;
+  }
+
+  table {
+    width: 100%;
+  }
+
+  td {
+    border-bottom: 1px solid #aaa;
+  }
+
+  header {
+    grid-area: top;
+  }
+
+  nav {
+    grid-area: side;
+  }
+
+  .k1 {
+    grid-area: k1;
+  }
+
+  .k2 {
+    grid-area: k2;
+  }
+
+  .k3 {
+    grid-area: k3;
+  }
+
+  .c {
+    grid-area: chart;
+    background: #cfe0ff;
+  }
+
+  .t {
+    grid-area: table;
+  }
+
+  .n {
+    grid-area: note;
+    background: #fff3c4;
+  }
+
+  footer {
+    grid-area: foot;
+  }
+
+  @media (max-width: 799px) {
+    .d {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      grid-template-areas: "top" "k1" "k2" "k3" "chart" "table" "note" "side" "foot";
+    }
+  }
+</style>
+<div class="d">
+  <header>Admin Dashboard</header>
+  <nav>Home<br /><a href="gallery.html">Gallery</a><br />Reports</nav>
+  <div class="k1">
+    Users
+    <h2>1,248</h2>
+  </div>
+  <div class="k2">
+    Sales
+    <h2>₹84,300</h2>
+  </div>
+  <div class="k3">
+    Orders
+    <h2>312</h2>
+  </div>
+  <div class="c">Sales chart area</div>
+  <div class="t">
+    <table>
+      <tr>
+        <th>User</th>
+        <th>
+          Action
+      <tr>
+        <td>Riya</td>
+        <td>
+          Order
+      <tr>
+        <td>Dev</td>
+        <td>
+          Signup
+      <tr>
+        <td>Meera</td>
+        <td>
+          Refund
+      <tr>
+        <td>Karan</td>
+        <td>Order</td>
+      </tr>
+      </td>
+      </tr>
+      </td>
+      </tr>
+      </td>
+      </tr>
+      </th>
+      </tr>
+    </table>
+  </div>
+  <div class="n">Notifications: 3 orders awaiting dispatch</div>
+  <footer>© 2026</footer>
+</div>
