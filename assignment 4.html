@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prakalp Dwivedi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Open+Sans:ital@0;1&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --page: #f4f6fb;
+      --card: #fff;
+      --text: #222;
+      --accent: #3366cc;
+      --line: #cdd5e5;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font:
+        16px/1.6 "Open Sans",
+        Arial,
+        sans-serif;
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    h1,
+    h2 {
+      font-family: Poppins, Verdana, sans-serif;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      color: #fff;
+      background:
+        linear-gradient(#000a, #000a),
+        url(https://picsum.photos/seed/banner/1200/400) center/cover;
+    }
+
+    .avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      object-fit: cover;
+    }
+
+    .label {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 0.8rem;
+      margin: 0;
+    }
+
+    main {
+      max-width: 720px;
+      margin: auto;
+      padding: 24px 16px;
+    }
+
+    section {
+      background: var(--card);
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px #0002;
+    }
+
+    section p {
+      margin: 30px 0;
+    }
+
+    blockquote {
+      margin: 0;
+      padding-left: 14px;
+      border-left: 4px solid var(--accent);
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      background: linear-gradient(to right, #cfe0ff, #e9d5ff);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img class="avatar" src="https://picsum.photos/seed/me/140" alt="Prakalp" />
+    <div>
+      <h1>Prakalp Dwivedi</h1>
+      <p class="label">Web developer · Student</p>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>About</h2>
+      <p>I am learning to build clean, accessible websites.</p>
+      <p>I enjoy turning ideas into working pages.</p>
+      <blockquote>Simple design is good design.</blockquote>
+    </section>
+    <section>
+      <h2>Skills</h2>
+      <ul>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Git</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Contact</h2>
+      <p>Email: prakalp@example.com</p>
+    </section>
+  </main>
+  <footer>© 2026 Prakalp Dwivedi</footer>
+</body>
+
+</html>
