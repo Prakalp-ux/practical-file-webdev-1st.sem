@@ -1,0 +1,120 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tasks</title>
+<style>
+    body {
+        font-family: sans-serif;
+        max-width: 480px;
+        margin: auto;
+        padding: 10px;
+    }
+
+    li {
+        list-style: none;
+        display: flex;
+        gap: 8px;
+        padding: 4px;
+    }
+
+    li span {
+        flex: 1;
+    }
+
+    .done span {
+        text-decoration: line-through;
+        opacity: 0.5;
+    }
+
+    .late {
+        color: red;
+    }
+
+    .on {
+        background: #36c;
+        color: #fff;
+    }
+</style>
+<h2>My Tasks</h2>
+<form>
+    <input id="txt" required placeholder="What needs doing?" /><input id="due" type="date" /><button>Add</button>
+</form>
+<p id="f">
+    <button data-f="all" class="on">All</button><button data-f="active">Active</button><button
+        data-f="done">Done</button>
+</p>
+<ul></ul>
+<span id="n"></span> <button id="clr">Clear completed</button>
+<a href="notes.html">Notes</a>
+<script>
+    const $ = (s) => document.querySelector(s),
+        ul = $("ul");
+    let tasks = [],
+        filter = "all";
+    function render() {
+        ul.replaceChildren();
+        const today = new Date().toLocaleDateString("en-CA");
+        tasks
+            .filter((t) => filter == "all" || t.done == (filter == "done"))
+            .forEach((t) => {
+                const li = document.createElement("li");
+                li.dataset.id = t.id;
+                li.className = t.done ? "done" : "";
+                const c = document.createElement("input");
+                c.type = "checkbox";
+                c.checked = t.done;
+                const s = document.createElement("span");
+                s.textContent = t.text + (t.due ? " (due " + t.due + ")" : "");
+                if (t.due && t.due < today && !t.done) s.className = "late";
+                const x = document.createElement("button");
+                x.textContent = "×";
+                li.append(c, s, x);
+                ul.append(li);
+            });
+        $("#n").textContent = tasks.filter((t) => !t.done).length + " tasks left";
+    }
+    $("form").onsubmit = (e) => {
+        e.preventDefault();
+        const text = $("#txt").value.trim();
+        if (text) tasks.push({ id: Date.now(), text, due: $("#due").value, done: false });
+        e.target.reset();
+        render();
+    };
+    ul.onclick = (e) => {
+        const li = e.target.closest("li");
+        if (!li) return;
+        const t = tasks.find((t) => t.id == li.dataset.id);
+        if (e.target.matches("input")) t.done = !t.done;
+        else if (e.target.matches("button")) tasks = tasks.filter((a) => a != t);
+        else return;
+        render();
+    };
+    ul.ondblclick = (e) => {
+        if (!e.target.matches("span")) return;
+        const t = tasks.find((t) => t.id == e.target.closest("li").dataset.id),
+            i = document.createElement("input");
+        i.value = t.text;
+        e.target.replaceWith(i);
+        i.focus();
+        i.onblur = () => {
+            t.text = i.value.trim() || t.text;
+            render();
+        };
+        i.onkeydown = (k) => {
+            if (k.key == "Enter") i.blur();
+        };
+    };
+    $("#f").onclick = (e) => {
+        if (!e.target.dataset.f) return;
+        filter = e.target.dataset.f;
+        document
+            .querySelectorAll("#f button")
+            .forEach((b) => b.classList.toggle("on", b == e.target));
+        render();
+    };
+    $("#clr").onclick = () => {
+        tasks = tasks.filter((t) => !t.done);
+        render();
+    };
+    render();
+</script>
